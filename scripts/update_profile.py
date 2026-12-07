@@ -13,15 +13,15 @@ USERNAME = "IntellectDaksh"
 
 # GitHub language colors
 LANG_COLORS = {
-    "TypeScript": {"fill": "#3178c6", "icon": "#lg-typescript"},
-    "JavaScript": {"fill": "#f1e05a", "icon": "#lg-javascript"},
-    "Python": {"fill": "#3572A5", "icon": "#lg-python"},
-    "Rust": {"fill": "#dea584", "icon": "#lg-rust"},
-    "HTML": {"fill": "#e34c26", "icon": "#lg-html5"},
-    "CSS": {"fill": "#563d7c", "icon": "#lg-html5"},
-    "C++": {"fill": "#f34b7d", "icon": "#lg-rust"},
-    "Go": {"fill": "#00ADD8", "icon": "#lg-typescript"},
-    "Shell": {"fill": "#89e051", "icon": "#lg-javascript"},
+    "TypeScript": {"fill": "#3178c6", "icon": "#lg-typescript", "icon_fill": "#ffffff"},
+    "JavaScript": {"fill": "#f1e05a", "icon": "#lg-javascript", "icon_fill": "#1f2328"},
+    "Python": {"fill": "#3572A5", "icon": "#lg-python", "icon_fill": "#ffffff"},
+    "Rust": {"fill": "#dea584", "icon": "#lg-rust", "icon_fill": "#1f2328"},
+    "HTML": {"fill": "#e34c26", "icon": "#lg-html5", "icon_fill": "#ffffff"},
+    "CSS": {"fill": "#563d7c", "icon": "#lg-html5", "icon_fill": "#ffffff"},
+    "C++": {"fill": "#f34b7d", "icon": "#lg-rust", "icon_fill": "#ffffff"},
+    "Go": {"fill": "#00ADD8", "icon": "#lg-typescript", "icon_fill": "#ffffff"},
+    "Shell": {"fill": "#89e051", "icon": "#lg-javascript", "icon_fill": "#1f2328"},
 }
 
 DIGITS = {
@@ -330,7 +330,7 @@ def update_solar_orbits(repos):
     defaults = [
         {"name": "Winsle", "stars": 5, "language": "TypeScript"},
         {"name": "Dictator", "stars": 3, "language": "Python"},
-        {"name": "Inkloom-AI-CodeTitans-2026", "stars": 1, "language": "JavaScript"},
+        {"name": "AdSnitch-CodeTitans-2026", "stars": 1, "language": "JavaScript"},
         {"name": "Bnb26_Terminal_maharashtra_round", "stars": 1, "language": "TypeScript"},
         {"name": "Jugad.exe-CashPulse", "stars": 1, "language": "TypeScript"},
     ]
@@ -340,17 +340,32 @@ def update_solar_orbits(repos):
         if not any(p["name"] == d["name"] for p in planet_repos):
             planet_repos.append(d)
 
-    # 3. Update planet text labels & colors on orbits 0..4
+    # 3. Update planet text labels, colors, and language icons on orbits 0..4
     for idx, p in enumerate(planet_repos):
-        name = p["name"]
+        raw_name = p["name"]
+        name = (raw_name[:17] + "..") if len(raw_name) > 19 else raw_name
         lang = p.get("language") or "TypeScript"
-        lang_color = LANG_COLORS.get(lang, LANG_COLORS["TypeScript"])["fill"]
-        
-        # Replace orbit planet color and label
-        pattern = rf'(<path id="orbit{idx}".*?<circle r="[\d.]+" fill=")[^"]+(".*?<text[^>]*>)[^<]+(</text>.*?<animateMotion)'
+        lang_cfg = LANG_COLORS.get(lang, LANG_COLORS["TypeScript"])
+        lang_color = lang_cfg["fill"]
+        lang_icon = lang_cfg["icon"]
+        icon_fill = lang_cfg.get("icon_fill", "#ffffff")
+
+        # Replace orbit planet color, icon href/fill, and label
+        pattern = (
+            rf'(<path id="orbit{idx}".*?<circle r="[\d.]+" fill=")[^"]+(".*?'
+            rf'<use href=")[^"]+("[^>]*fill=")[^"]+(".*?'
+            rf'<text[^>]*>)[^<]+(</text>.*?<animateMotion)'
+        )
         match = re.search(pattern, svg, re.DOTALL)
         if match:
-            svg = svg[:match.start()] + match.group(1) + lang_color + match.group(2) + name + match.group(3) + svg[match.end():]
+            svg = (
+                svg[:match.start()]
+                + match.group(1) + lang_color
+                + match.group(2) + lang_icon
+                + match.group(3) + icon_fill
+                + match.group(4) + name
+                + match.group(5) + svg[match.end():]
+            )
 
     # 4. Update comets (recent pushes)
     comet_repos = [r["name"] for r in planet_repos[:3]]
