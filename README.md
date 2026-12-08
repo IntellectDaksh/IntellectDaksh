@@ -52,13 +52,4 @@ If you're into either side of this — the content or the tools — that's the k
   </tr>
 </table>
 
-<br/><br/>
-
-<!-- Dynamic Solar System of Public Repositories (Auto-updates with repos as planets & comets as recent pushes) -->
-<img src="./assets/solar-orbits.svg" width="100%" alt="Solar System: Public Repositories as Planets orbiting Daksh, Comets as Recent Pushes" />
-
-<sub>Solar System · Planets represent public repositories, comets represent recent pushes</sub>
-
-<br/><br/>
-
 </div>
